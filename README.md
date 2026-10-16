@@ -69,7 +69,7 @@ verifies TIDAL's TLS certificates).
 ## Hi-res streaming
 
 TIDAL serves this receiver at most 16-bit/44.1 kHz. For HI_RES_LOSSLESS (up to
-24-bit/192 kHz), point TCNG at a [python-tidal](https://github.com/tamland/python-tidal)
+24-bit/192 kHz), point TCNG at a [python-tidal](https://github.com/EbbLabs/python-tidal)
 checkout and a session logged in through it; tracks are then resolved by python-tidal and
 streamed as DASH segments.
 
@@ -86,7 +86,7 @@ you already have one (python-tidal's `login_session_file(..., do_pkce=True)`), p
 `--python-tidal-session` at it; otherwise `--python-tidal-login` creates it:
 
 ```sh
-git clone https://github.com/tamland/python-tidal ~/python-tidal
+git clone https://github.com/EbbLabs/python-tidal ~/python-tidal
 python3 -m venv ~/tidal-venv && ~/tidal-venv/bin/pip install -e ~/python-tidal  # its dependencies
 
 # once: prints a TIDAL login link, then asks for the redirected URL
