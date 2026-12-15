@@ -46,6 +46,11 @@ public:
     static std::optional<std::string> decodeBase64(const std::string& in);
     // Manifest "codecs" -> item.mediaformat / item.audioCodec.
     static void applyCodecs(const std::string& codecs, AudioItem& item);
+    // The customData of notifyMediaChanged. The TIDAL app labels the stream from
+    // bitDepth, sampleRate and codecs (lower case, as certified receivers send them):
+    // without them it shows LOW. Empty strings and zero numbers are left out.
+    static std::string makeCustomData(const std::string& audioMode, const std::string& audioQuality,
+                                      const std::string& codecs, int bitDepth, int sampleRate);
     // headerAuth / accessToken -> app token, "" if none.
     static std::string appTokenFrom(const ServerInfo& si);
 

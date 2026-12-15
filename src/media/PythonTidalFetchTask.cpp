@@ -113,7 +113,9 @@ bool PythonTidalFetchTask::parseHelperOutput(const std::string& out, AudioItem& 
 
     AudioItem result;
     TidalUrlFetchTask::applyCodecs(stringMember(j, "codecs"), result);
-    result.customData = Json{{"audioMode", stringMember(j, "audioMode")}, {"audioQuality", stringMember(j, "audioQuality")}}.dump();
+    result.customData = TidalUrlFetchTask::makeCustomData(stringMember(j, "audioMode"), stringMember(j, "audioQuality"),
+                                                          stringMember(j, "codecs"), numberMember<int>(j, "bitDepth"),
+                                                          numberMember<int>(j, "sampleRate"));
     result.durationSeconds = numberMember<double>(j, "duration");
     if (auto it = j.find("segments"); it != j.end() && it->is_array() && !it->empty()) {
         for (const auto& s : *it) {

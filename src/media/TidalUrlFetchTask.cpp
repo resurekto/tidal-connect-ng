@@ -137,6 +137,22 @@ std::optional<std::string> TidalUrlFetchTask::decodeBase64(const std::string& in
     return out;
 }
 
+std::string TidalUrlFetchTask::makeCustomData(const std::string& audioMode, const std::string& audioQuality,
+                                              const std::string& codecs, int bitDepth, int sampleRate) {
+    Json j = {{"audioMode", audioMode}, {"audioQuality", audioQuality}};
+    if (!codecs.empty()) {
+        std::string lower = codecs;
+        std::transform(lower.begin(), lower.end(), lower.begin(),
+                       [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        j["codecs"] = lower;
+    }
+    if (bitDepth > 0)
+        j["bitDepth"] = bitDepth;
+    if (sampleRate > 0)
+        j["sampleRate"] = sampleRate;
+    return j.dump();
+}
+
 // codecs -> (mediaformat, audioCodec), from parseStreamUrlRequest. TCNG: "mqa" and "mha1"
 // (MPEG-H) are unsupported and reported as unknown; the decoder is then chosen by probing.
 void TidalUrlFetchTask::applyCodecs(const std::string& codecs, AudioItem& item) {
@@ -161,10 +177,6 @@ bool TidalUrlFetchTask::parseStreamUrlRequest(const std::string& body, AudioItem
         log::get()->error("Invalid response: body={}, parse_error={}", body, j.is_discarded() ? "parse error" : "");
         return false;
     }
-    const Json customData = {{"audioMode", stringMember(j, "audioMode")},
-                             {"audioQuality", stringMember(j, "audioQuality")}};
-    item.customData = customData.dump();
-    log::get()->debug("custom_data={}", item.customData);
     auto field = [&](const char* key) -> std::string {
         if (!j.contains(key))
             return "-";
@@ -182,6 +194,10 @@ bool TidalUrlFetchTask::parseStreamUrlRequest(const std::string& body, AudioItem
     }
 
     applyCodecs(stringMember(manifest, "codecs"), item);
+    auto intMember = [&](const char* key) { return j.contains(key) && j[key].is_number() ? j[key].get<int>() : 0; };
+    item.customData = makeCustomData(stringMember(j, "audioMode"), stringMember(j, "audioQuality"),
+                                     stringMember(manifest, "codecs"), intMember("bitDepth"), intMember("sampleRate"));
+    log::get()->debug("custom_data={}", item.customData);
     item.streamType = 0;
     if (stringMember(manifest, "encryptionType") == "OLD_AES") {
         item.keyId = stringMember(manifest, "keyId");

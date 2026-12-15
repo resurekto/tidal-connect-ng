@@ -129,6 +129,8 @@ TEST_CASE("playbackinfo response with a BTS manifest -> AudioItem") {
         const nlohmann::json body = {{"trackId", 1},
                                      {"audioMode", "STEREO"},
                                      {"audioQuality", "LOSSLESS"},
+                                     {"bitDepth", 16},
+                                     {"sampleRate", 44100},
                                      {"manifestMimeType", "application/vnd.tidal.bts"},
                                      {"manifest", base64(manifest.dump())}};
         return body.dump();
@@ -140,7 +142,8 @@ TEST_CASE("playbackinfo response with a BTS manifest -> AudioItem") {
     CHECK(item.streamType == 0);
     CHECK(item.url == "https://cdn.example.com/a.flac?token=x");
     CHECK(item.keyId.empty());
-    CHECK(item.customData == R"({"audioMode":"STEREO","audioQuality":"LOSSLESS"})");
+    CHECK(item.customData ==
+          R"({"audioMode":"STEREO","audioQuality":"LOSSLESS","bitDepth":16,"codecs":"flac","sampleRate":44100})");
 
     AudioItem aac;
     REQUIRE(TidalUrlFetchTask::parseStreamUrlRequest(make("mp4a.40.2", "OLD_AES"), aac));
@@ -173,4 +176,12 @@ TEST_CASE("tcng::util::HttpClient helpers") {
     CHECK(tcng::util::HttpClient::statusFromCurlCode(35) == 10);
     CHECK(tcng::util::HttpClient::statusFromCurlCode(42) == 20);
     CHECK(tcng::util::HttpClient::statusFromCurlCode(7) == 99);
+}
+
+TEST_CASE("customData for the app's quality label") {
+    // Fields omitted when unknown; codecs lowered like a certified receiver's "flac".
+    CHECK(TidalUrlFetchTask::makeCustomData("STEREO", "LOSSLESS", "", 0, 0) ==
+          R"({"audioMode":"STEREO","audioQuality":"LOSSLESS"})");
+    CHECK(TidalUrlFetchTask::makeCustomData("STEREO", "HI_RES_LOSSLESS", "FLAC", 24, 96000) ==
+          R"({"audioMode":"STEREO","audioQuality":"HI_RES_LOSSLESS","bitDepth":24,"codecs":"flac","sampleRate":96000})");
 }
