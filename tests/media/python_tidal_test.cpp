@@ -188,7 +188,7 @@ TEST_CASE("python-tidal: helper output -> AudioItem / response") {
     SECTION("DASH") {
         const std::string out = "noise from a library\n" + nlohmann::json{
             {"ok", true}, {"trackId", "1"}, {"audioQuality", "HI_RES_LOSSLESS"}, {"audioMode", "STEREO"},
-            {"codecs", "flac"}, {"duration", 8.5}, {"initUrl", "https://cdn/0.mp4"},
+            {"codecs", "flac"}, {"bitDepth", 24}, {"sampleRate", 96000}, {"duration", 8.5}, {"initUrl", "https://cdn/0.mp4"},
             {"segments", {{{"url", "https://cdn/1.mp4"}, {"duration", 4.0}}, {{"url", "https://cdn/2.mp4"}, {"duration", 4.5}}}}}.dump() + "\n";
         REQUIRE(PythonTidalFetchTask::parseHelperOutput(out, item, resp));
         CHECK(resp.status == 200);
@@ -200,7 +200,8 @@ TEST_CASE("python-tidal: helper output -> AudioItem / response") {
         CHECK(item.segments[1].url == "https://cdn/2.mp4");
         CHECK(item.segments[1].durationSeconds == 4.5);
         CHECK(item.durationSeconds == 8.5);
-        CHECK(nlohmann::json::parse(item.customData) == nlohmann::json{{"audioMode", "STEREO"}, {"audioQuality", "HI_RES_LOSSLESS"}});
+        CHECK(nlohmann::json::parse(item.customData) == nlohmann::json{{"audioMode", "STEREO"}, {"audioQuality", "HI_RES_LOSSLESS"},
+                                                                    {"codecs", "flac"}, {"bitDepth", 24}, {"sampleRate", 96000}});
     }
     SECTION("single file") {
         REQUIRE(PythonTidalFetchTask::parseHelperOutput(

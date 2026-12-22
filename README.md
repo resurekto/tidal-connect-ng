@@ -263,8 +263,6 @@ or the token exchange fails and nothing plays. With `--python-tidal-path` it is 
 
 ## Known bugs
 
-- **The TIDAL app labels the stream LOW**, whatever quality TCNG reports (`HI_RES_LOSSLESS`,
-  `HI_RES` and `LOSSLESS` were tried). The label comes from the app, not from the receiver.
 - **Seeks and skips waste bandwidth on hi-res streams** (`--python-tidal-path`): everything
   read ahead is discarded, at 24-bit/192 kHz about 11 s of decoded audio plus 2–3 prefetched
   segments, roughly 13–16 MB per seek. Playback that runs through wastes nothing.
