@@ -6,6 +6,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "util/JsonUtil.hpp"
 #include "util/Log.hpp"
 
 namespace tcng::media {
@@ -194,9 +195,8 @@ bool TidalUrlFetchTask::parseStreamUrlRequest(const std::string& body, AudioItem
     }
 
     applyCodecs(stringMember(manifest, "codecs"), item);
-    auto intMember = [&](const char* key) { return j.contains(key) && j[key].is_number() ? j[key].get<int>() : 0; };
     item.customData = makeCustomData(stringMember(j, "audioMode"), stringMember(j, "audioQuality"),
-                                     stringMember(manifest, "codecs"), intMember("bitDepth"), intMember("sampleRate"));
+                                     stringMember(manifest, "codecs"), jv::integer(j, "bitDepth"), jv::integer(j, "sampleRate"));
     log::get()->debug("custom_data={}", item.customData);
     item.streamType = 0;
     if (stringMember(manifest, "encryptionType") == "OLD_AES") {

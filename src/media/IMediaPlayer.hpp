@@ -61,7 +61,7 @@ struct AudioItem {
     int streamType = 0;                        // always 0
     std::string url;                           // stream URL (manifest urls[0])
     std::string keyId;                         // only for encryptionType "OLD_AES"; never used
-    std::string customData;                    // {"audioMode","audioQuality"} JSON text
+    std::string customData;                    // JSON text, see TidalUrlFetchTask::makeCustomData
     // TCNG (--python-tidal-path): a segmented stream, played as initUrl + segments in order
     // (fragmented MP4). Empty for single-file items, which use `url`.
     std::string initUrl;
